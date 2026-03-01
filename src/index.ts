@@ -43,12 +43,19 @@ export interface ApiOrgMembership {
 
 export interface ApiModel {
   id: string;
+  slug: string;
   name: string;
   provider: string;
   modality: string;
+  mode: string;
   description: string | null;
+  tags: string[];
   costPerRun: string;
+  creditsPerMin: string | null;
+  year: number | null;
+  licenseType: string | null;
   isActive: boolean;
+  isFavorited: boolean;
   createdAt: string;
 }
 
@@ -93,6 +100,10 @@ export interface AuthMeResponse {
   memberships: ApiOrgMembership[];
   creditBalance: string;
 }
+
+// ── Aliases (frontend uses these names) ──────────────────────────────────
+
+export type AIModel = ApiModel;
 
 // ── Pagination ───────────────────────────────────────────────────────────────
 
