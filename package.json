@@ -5,6 +5,7 @@
   "type": "module",
   "main": "src/index.ts",
   "devDependencies": {
+    "@types/node": "^25.3.3",
     "typescript": "^5.4.0"
   }
 }
