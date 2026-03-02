@@ -17,6 +17,8 @@ export type CreditTxType =
   | 'JOB_SETTLE'
   | 'JOB_REFUND';
 
+export type CreditLedgerType = CreditTxType;
+
 // ── API Response Types ───────────────────────────────────────────────────────
 
 export interface ApiUser {
@@ -41,20 +43,39 @@ export interface ApiOrgMembership {
   role: OrgRole;
 }
 
+export interface ApiOrgInvitation {
+  id: string;
+  orgId: string;
+  token: string;
+  role: OrgRole;
+  expiresAt: string;
+  createdAt: string;
+}
+
 export interface ApiModel {
   id: string;
   slug: string;
   name: string;
   provider: string;
-  modality: string;
   mode: string;
   description: string | null;
+  longDescription: string | null;
   tags: string[];
   costPerRun: string;
   creditsPerMin: string | null;
+  version: string | null;
   year: number | null;
   licenseType: string | null;
+  websiteUrl: string | null;
+  paperUrl: string | null;
+  huggingfaceUrl: string | null;
+  inputs: ModelInput[];
+  params: ModelParam[];
+  outputs: ModelOutput[];
+  examples: ModelExample[];
+  runtimeConfig: { maxRuntimeSecs?: number; gpuMemoryGb?: number } | null;
   isActive: boolean;
+  isPublic: boolean;
   isFavorited: boolean;
   createdAt: string;
 }
@@ -69,7 +90,11 @@ export interface ApiJob {
   inputPayload: Record<string, unknown>;
   resultPayload: Record<string, unknown> | null;
   creditCost: string;
+  actualCredits: string | null;
+  runtimeSeconds: number | null;
+  errorMessage: string | null;
   createdAt: string;
+  queuedAt: string | null;
   startedAt: string | null;
   completedAt: string | null;
 }
@@ -101,9 +126,66 @@ export interface AuthMeResponse {
   creditBalance: string;
 }
 
+// ── Model Schema Types ──────────────────────────────────────────────────────
+
+export interface ModelInput {
+  key: string;
+  label: string;
+  type: 'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'file' | 'image' | 'audio';
+  required?: boolean;
+  description?: string;
+  placeholder?: string;
+  maxLength?: number;
+  default?: unknown;
+  accept?: string;
+  multiple?: boolean;
+  options?: { label: string; value: string }[];
+}
+
+export interface ModelParam {
+  key: string;
+  label: string;
+  type: 'slider' | 'number' | 'integer' | 'boolean' | 'select' | 'text';
+  description?: string;
+  default: unknown;
+  group?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: { label: string; value: unknown }[];
+}
+
+export interface ModelOutput {
+  key: string;
+  label: string;
+  type: 'text' | 'markdown' | 'code' | 'image_url' | 'audio_url' | 'video_url' | 'file_download' | 'json';
+}
+
+export interface ModelExample {
+  title: string;
+  inputs: Record<string, unknown>;
+  params?: Record<string, unknown>;
+  output?: Record<string, unknown>;
+}
+
+// ── Progress Events ─────────────────────────────────────────────────────────
+
+export interface ProgressEvent {
+  jobId: string;
+  status: JobStatus;
+  progress?: number;
+  message?: string;
+}
+
 // ── Aliases (frontend uses these names) ──────────────────────────────────
 
 export type AIModel = ApiModel;
+export type User = ApiUser;
+export type Organization = ApiOrg;
+export type OrgMembership = ApiOrgMembership;
+export type OrgInvitation = ApiOrgInvitation;
+export type Job = ApiJob;
+export type CreditLedgerEntry = ApiCreditTx;
 
 // ── Pagination ───────────────────────────────────────────────────────────────
 
