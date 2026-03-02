@@ -126,6 +126,7 @@ export interface ApiComment {
   userId: string;
   orgId: string | null;
   parentId: string | null;
+  anchor: string | null;
   user?: { displayName: string | null; email: string };
   body: string;
   createdAt: string;
