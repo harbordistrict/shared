@@ -1,6 +1,6 @@
 // ── Enums / Literals ─────────────────────────────────────────────────────────
 
-export type OrgRole = 'owner' | 'admin' | 'member';
+export type OrgRole = 'owner' | 'admin' | 'member' | 'viewer';
 
 export type JobStatus =
   | 'pending'
@@ -8,14 +8,17 @@ export type JobStatus =
   | 'running'
   | 'completed'
   | 'failed'
-  | 'cancelled';
+  | 'cancelled'
+  | 'timed_out';
 
 export type CreditTxType =
   | 'PURCHASE'
   | 'ADMIN_GRANT'
   | 'JOB_RESERVE'
   | 'JOB_SETTLE'
-  | 'JOB_REFUND';
+  | 'JOB_REFUND'
+  | 'JOB_CHARGE'
+  | 'TOP_UP';
 
 export type CreditLedgerType = CreditTxType;
 
@@ -24,7 +27,8 @@ export type CreditLedgerType = CreditTxType;
 export interface ApiUser {
   id: string;
   email: string;
-  name: string | null;
+  displayName: string | null;
+  avatarUrl: string | null;
   systemAdmin: boolean;
   createdAt: string;
 }
@@ -33,6 +37,8 @@ export interface ApiOrg {
   id: string;
   name: string;
   slug: string;
+  avatarUrl: string | null;
+  createdBy: string | null;
   createdAt: string;
 }
 
@@ -46,8 +52,11 @@ export interface ApiOrgMembership {
 export interface ApiOrgInvitation {
   id: string;
   orgId: string;
+  email: string | null;
   token: string;
   role: OrgRole;
+  invitedBy: string | null;
+  acceptedAt: string | null;
   expiresAt: string;
   createdAt: string;
 }
@@ -89,7 +98,9 @@ export interface ApiJob {
   status: JobStatus;
   inputPayload: Record<string, unknown>;
   resultPayload: Record<string, unknown> | null;
+  runtimeOverride: Record<string, unknown> | null;
   creditCost: string;
+  estimatedCredits: string | null;
   actualCredits: string | null;
   runtimeSeconds: number | null;
   errorMessage: string | null;
@@ -113,7 +124,9 @@ export interface ApiComment {
   id: string;
   jobId: string;
   userId: string;
-  user?: { name: string | null; email: string };
+  orgId: string | null;
+  parentId: string | null;
+  user?: { displayName: string | null; email: string };
   body: string;
   createdAt: string;
 }
@@ -175,6 +188,39 @@ export interface ProgressEvent {
   status: JobStatus;
   progress?: number;
   message?: string;
+}
+
+// ── Queue / Callback Types ──────────────────────────────────────────────────
+
+export interface QueuedJob {
+  jobId: string;
+  userId: string;
+  modelSlug: string;
+  imageTag: string;
+  mode: 'batch' | 'interactive';
+  inputPayload: {
+    prompt?: string;
+    files?: { key: string; url: string; filename: string; contentType: string }[];
+    params?: Record<string, unknown>;
+  };
+  runtimeConfig: {
+    maxRuntimeSecs: number;
+    gpuMemoryGb?: number;
+    cpuCores?: number;
+    memoryGb?: number;
+    envVars: Record<string, string>;
+  };
+  callbackURL: string;
+  queuedAt: string;
+}
+
+export interface JobCompletionReport {
+  jobId: string;
+  status: 'completed' | 'failed' | 'timed_out' | 'cancelled';
+  runtimeSecs: number;
+  outputPayload: Record<string, unknown> | null;
+  errorMessage: string;
+  completedAt: string;
 }
 
 // ── Aliases (frontend uses these names) ──────────────────────────────────
