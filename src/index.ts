@@ -198,6 +198,8 @@ export interface QueuedJob {
   userId: string;
   modelSlug: string;
   imageTag: string;
+  provider?: string;       // "docker" (default when absent) | "ollama"
+  ollamaModel?: string;    // Ollama model name, e.g. "tinyllama", only when provider is "ollama"
   mode: 'batch' | 'interactive';
   inputPayload: {
     prompt?: string;
